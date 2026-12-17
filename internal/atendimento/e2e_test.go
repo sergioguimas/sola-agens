@@ -92,7 +92,7 @@ func (e *elizaFalso) servir(w http.ResponseWriter, r *http.Request) {
 	corpo, _ := io.ReadAll(r.Body)
 	w.Header().Set("Content-Type", "application/json")
 	if r.URL.Path == prefixo+"/openapi.json" {
-		w.Write(e.spec)
+		_, _ = w.Write(e.spec)
 		return
 	}
 	e.mu.Lock()
@@ -101,22 +101,22 @@ func (e *elizaFalso) servir(w http.ResponseWriter, r *http.Request) {
 
 	switch {
 	case r.Method == "GET" && r.URL.Path == prefixo+"/contexto":
-		io.WriteString(w, `{"data":`+string(e.contexto)+`}`)
+		_, _ = io.WriteString(w, `{"data":`+string(e.contexto)+`}`)
 	case r.Method == "POST" && r.URL.Path == prefixo+"/agendamentos":
 		w.WriteHeader(201)
-		io.WriteString(w, `{"data":{"id":"ag-novo","status":"pending"}}`)
+		_, _ = io.WriteString(w, `{"data":{"id":"ag-novo","status":"pending"}}`)
 	case r.Method == "GET" && strings.HasPrefix(r.URL.Path, prefixo+"/mensagens/") && strings.HasSuffix(r.URL.Path, "/midia") && e.midia != nil:
 		id := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, prefixo+"/mensagens/"), "/midia")
 		status, corpo := e.midia(id)
 		w.WriteHeader(status)
-		io.WriteString(w, corpo)
+		_, _ = io.WriteString(w, corpo)
 	case r.Method == "POST" && r.URL.Path == prefixo+"/escalonamentos":
-		io.WriteString(w, `{"data":{"equipeNotificada":true}}`)
+		_, _ = io.WriteString(w, `{"data":{"equipeNotificada":true}}`)
 	case r.Method == "POST" && r.URL.Path == prefixo+"/mensagens":
-		io.WriteString(w, `{"data":{"mensagemId":"wa-out-1"}}`)
+		_, _ = io.WriteString(w, `{"data":{"mensagemId":"wa-out-1"}}`)
 	default:
 		w.WriteHeader(404)
-		io.WriteString(w, `{"error":{"code":"NOT_FOUND","message":"x"}}`)
+		_, _ = io.WriteString(w, `{"error":{"code":"NOT_FOUND","message":"x"}}`)
 	}
 }
 
@@ -271,13 +271,17 @@ func TestPontaAPonta(t *testing.T) {
 		t.Errorf("headers do POST = %v", cria[0].Header)
 	}
 	var corpo map[string]any
-	json.Unmarshal(cria[0].Corpo, &corpo)
+	if err := json.Unmarshal(cria[0].Corpo, &corpo); err != nil {
+		t.Fatal(err)
+	}
 	if corpo["inicio"] != "2026-10-16T10:00" || corpo["servicoId"] == nil || corpo["profissionalId"] == nil {
 		t.Errorf("corpo do POST = %s", cria[0].Corpo)
 	}
 	resp := eliza.achar("POST", prefixo+"/mensagens")[0]
 	var rb map[string]any
-	json.Unmarshal(resp.Corpo, &rb)
+	if err := json.Unmarshal(resp.Corpo, &rb); err != nil {
+		t.Fatal(err)
+	}
 	if rb["texto"] != "Pronto! Seu horário ficou pendente de aprovação." || resp.Header.Get("X-Autoatendimento-Ticket") != ticket {
 		t.Errorf("POST mensagens = %s %v", resp.Corpo, resp.Header)
 	}
@@ -381,8 +385,10 @@ func TestFabricaRecusaOperacaoDoFastpathInexistente(t *testing.T) {
 	}
 	dir := yamlRapido(t)
 	b, _ := os.ReadFile(filepath.Join(dir, "eliza.yaml"))
-	os.WriteFile(filepath.Join(dir, "eliza.yaml"),
-		[]byte(strings.Replace(string(b), "confirmar: confirmarAgendamento", "confirmar: confirmarAgendameto", 1)), 0o644)
+	if err := os.WriteFile(filepath.Join(dir, "eliza.yaml"),
+		[]byte(strings.Replace(string(b), "confirmar: confirmarAgendamento", "confirmar: confirmarAgendameto", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	fab := &Fabrica{Dir: dir, Lookup: func(k string) (string, bool) { v, ok := env[k]; return v, ok },
 		Cliente: eliza.srv.Client(), Timeout: time.Second}
 	if _, err := fab.Montar(context.Background()); err == nil || !strings.Contains(err.Error(), "confirmar") {

@@ -259,7 +259,7 @@ func (e *turnoExec) atraso() (time.Duration, bool) {
 // áudio e só com Transcritor montado; fora disso vale como resposta fixa.
 func (e *turnoExec) politica(tipo string) string {
 	p := e.ag.Registro.PoliticaMidia(tipo)
-	if p == agentes.MidiaProcessar && !(tipo == "audio" && e.m.Transcritor != nil) {
+	if p == agentes.MidiaProcessar && (tipo != "audio" || e.m.Transcritor == nil) {
 		return agentes.MidiaRespostaFixa
 	}
 	return p
@@ -304,7 +304,7 @@ func agendaFechada(c sistema.Contexto) bool { return c.Politica.JanelaMaximaDias
 
 // visivel diz se a ferramenta existe neste turno: com a agenda fechada as
 // ferramentas marcadas x-atendente-agenda somem (e valem como desconhecidas).
-func visivel(f openapi.Ferramenta, fechada bool) bool { return !(fechada && f.Agenda) }
+func visivel(f openapi.Ferramenta, fechada bool) bool { return !fechada || !f.Agenda }
 
 func (e *turnoExec) decls() []llm.ToolDecl {
 	out := make([]llm.ToolDecl, 0, len(e.ag.Ferramentas)+1)
@@ -462,8 +462,8 @@ func (e *turnoExec) executarChamadas(calls []llm.FunctionCall) ([]llm.Part, *fal
 	partes := make([]llm.Part, 0, len(calls))
 	for _, call := range calls {
 		var res map[string]any
-		switch {
-		case call.Name == nomeChamarHumano:
+		switch call.Name {
+		case nomeChamarHumano:
 			res = e.chamarHumano(call.Args)
 		default:
 			f, ok := e.ag.Ferramenta(call.Name)

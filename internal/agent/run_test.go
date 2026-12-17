@@ -380,7 +380,9 @@ func TestPausadoNaoChamaLLMNemSistema(t *testing.T) {
 
 func TestPausaVencidaVoltaAoNormal(t *testing.T) {
 	a := novoAmb(t)
-	a.st.Pausar(context.Background(), conversaDeTeste, time.Now().Add(-time.Minute))
+	if err := a.st.Pausar(context.Background(), conversaDeTeste, time.Now().Add(-time.Minute)); err != nil {
+		t.Fatal(err)
+	}
 	a.llm.Respostas = []llm.GenerateResponse{llm.TextoResp("Olá!")}
 	tu := a.run("oi")
 	if tu.Modo != store.ModoLLM {
@@ -463,10 +465,14 @@ func TestMidiaFixaUsaRespostaDaConfigGuardada(t *testing.T) {
 	a := novoAmb(t)
 	custom := "Só texto, por favor!"
 	cfg, _ := json.Marshal(sistema.Atendente{Respostas: sistema.Respostas{MidiaNaoSuportada: &custom}})
-	a.st.GuardarConfig(context.Background(), conversaDeTeste, cfg)
+	if err := a.st.GuardarConfig(context.Background(), conversaDeTeste, cfg); err != nil {
+		t.Fatal(err)
+	}
 	tu := a.turno()
 	tu.Mensagens = []mensagem.Mensagem{{ID: "m1", Anexos: []mensagem.Anexo{{Tipo: "imagem"}}}}
-	a.motor.Run(context.Background(), tu)
+	if err := a.motor.Run(context.Background(), tu); err != nil {
+		t.Fatal(err)
+	}
 	if !reflect.DeepEqual(a.sis.Enviadas, []string{custom}) {
 		t.Errorf("enviadas = %v", a.sis.Enviadas)
 	}
@@ -477,7 +483,9 @@ func TestTextoMaisAudioVaiAoLLMComMarcador(t *testing.T) {
 	a.llm.Respostas = []llm.GenerateResponse{llm.TextoResp("Pode escrever?")}
 	tu := a.turno("oi")
 	tu.Mensagens = append(tu.Mensagens, mensagem.Mensagem{ID: "m2", Anexos: []mensagem.Anexo{{Tipo: "audio", DuracaoS: 5}}})
-	a.motor.Run(context.Background(), tu)
+	if err := a.motor.Run(context.Background(), tu); err != nil {
+		t.Fatal(err)
+	}
 	req := a.llm.Reqs[0]
 	if got := req.Contents[len(req.Contents)-1].Parts[0].Text; got != "oi\n[áudio 5s]" {
 		t.Errorf("turno do cliente = %q", got)

@@ -85,7 +85,9 @@ func TestDeMimDescarregaARajadaAbertaAntes(t *testing.T) {
 func TestCloseDescarregaORestoDoDebounce(t *testing.T) {
 	r := &runnerOrdem{}
 	s, reg := servicoDeTeste(r, 3_600_000)
-	s.Mensagem(context.Background(), reg, entradaDe("m1", "t1", false))
+	if err := s.Mensagem(context.Background(), reg, entradaDe("m1", "t1", false)); err != nil {
+		t.Fatal(err)
+	}
 	if err := s.Close(2 * time.Second); err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +103,9 @@ func TestFilaCheiaViraErrFilaCheia(t *testing.T) {
 	ctx := context.Background()
 
 	// 1º deMim ocupa a goroutine (preso no Run do turno anterior), 2º enche a fila, 3º estoura
-	s.Mensagem(ctx, reg, entradaDe("m1", "t1", false))
+	if err := s.Mensagem(ctx, reg, entradaDe("m1", "t1", false)); err != nil {
+		t.Fatal(err)
+	}
 	s.Deb.Flush(store.ConversaID{Agente: "eliza", Tenant: "org", Contato: "5511999990000"})
 	time.Sleep(50 * time.Millisecond) // o worker pega o turno e trava
 	if err := s.DeMim(ctx, reg, entradaDe("h1", "", true)); err != nil {

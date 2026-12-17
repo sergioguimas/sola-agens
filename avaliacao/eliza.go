@@ -21,7 +21,7 @@ import (
 
 const (
 	baseAPI      = "/api/v1/autoatendimento"
-	tokenServico = "avaliacao-token-de-servico-0123456789abcdef"
+	tokenServico = "avaliacao-token-de-servico-0123456789abcdef" //nolint:gosec // G101: valor fictício do simulado
 	segredoEnc   = "avaliacao-segredo-de-encaminhamento-0123456789abcdef"
 
 	// Mundo fixo: qua 14/10/2026, 10:00 no relógio local.
@@ -132,6 +132,8 @@ func NovoEliza(spec []byte) *ElizaSim {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET "+baseAPI+"/openapi.json", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
+		// Servidor de teste devolvendo a OpenAPI (JSON, não HTML): não há XSS.
+		// nosemgrep: tmp.rules.go.lang.security.audit.xss.no-direct-write-to-responsewriter.no-direct-write-to-responsewriter
 		_, _ = w.Write(e.spec)
 	})
 	rota := func(padrao string, h func(*Estado, http.ResponseWriter, *http.Request), negocio bool) {

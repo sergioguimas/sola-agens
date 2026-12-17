@@ -111,13 +111,20 @@ func novo(max int) (*Debounce, *relogioFalso, *coletor) {
 	return New(c.entregar, max, r), r, c
 }
 
+func adiciona(t *testing.T, d *Debounce, c store.ConversaID, janela, teto time.Duration, m mensagem.Mensagem, ticket, nome string) {
+	t.Helper()
+	if err := d.Adicionar(c, janela, teto, m, ticket, nome); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestTresMensagensEmDoisSegundosViramUmItem(t *testing.T) {
 	d, r, c := novo(10)
-	d.Adicionar(conv, janela, teto, msg("m1", 0), "t1", "Ana")
+	adiciona(t, d, conv, janela, teto, msg("m1", 0), "t1", "Ana")
 	r.avancar(1 * time.Second)
-	d.Adicionar(conv, janela, teto, msg("m2", 1), "t2", "")
+	adiciona(t, d, conv, janela, teto, msg("m2", 1), "t2", "")
 	r.avancar(1 * time.Second)
-	d.Adicionar(conv, janela, teto, msg("m3", 2), "t3", "Ana B")
+	adiciona(t, d, conv, janela, teto, msg("m3", 2), "t3", "Ana B")
 
 	r.avancar(2900 * time.Millisecond) // a janela reiniciou na 3ª: ainda não fechou
 	if c.n() != 0 {
@@ -149,7 +156,7 @@ func TestTetoDeOitoSegundos(t *testing.T) {
 	d, r, c := novo(10)
 	// uma mensagem a cada 2 s mantém a janela de 3 s aberta para sempre, sem o teto
 	for i := 0; i < 4; i++ {
-		d.Adicionar(conv, janela, teto, msg("m", i*2), "t", "")
+		adiciona(t, d, conv, janela, teto, msg("m", i*2), "t", "")
 		r.avancar(2 * time.Second)
 	}
 	// 8 s desde a primeira: o teto fechou, mesmo com mensagem há 2 s
@@ -157,7 +164,7 @@ func TestTetoDeOitoSegundos(t *testing.T) {
 		t.Fatalf("lotes = %d (quer 1 com 4 mensagens)", c.n())
 	}
 	// a próxima abre uma rajada nova
-	d.Adicionar(conv, janela, teto, msg("m5", 8), "t", "")
+	adiciona(t, d, conv, janela, teto, msg("m5", 8), "t", "")
 	if d.Abertas() != 1 {
 		t.Errorf("abertas = %d", d.Abertas())
 	}
@@ -165,8 +172,8 @@ func TestTetoDeOitoSegundos(t *testing.T) {
 
 func TestOrdenaPorRecebidaEm(t *testing.T) {
 	d, r, c := novo(10)
-	d.Adicionar(conv, janela, teto, msg("tarde", 5), "t", "")
-	d.Adicionar(conv, janela, teto, msg("cedo", 1), "t", "")
+	adiciona(t, d, conv, janela, teto, msg("tarde", 5), "t", "")
+	adiciona(t, d, conv, janela, teto, msg("cedo", 1), "t", "")
 	r.avancar(janela)
 	if got := c.lotes[0].Mensagens; got[0].ID != "cedo" || got[1].ID != "tarde" {
 		t.Errorf("ordem = %v, %v", got[0].ID, got[1].ID)
@@ -175,8 +182,8 @@ func TestOrdenaPorRecebidaEm(t *testing.T) {
 
 func TestFlushEhSincronoEIsolaPorConversa(t *testing.T) {
 	d, r, c := novo(10)
-	d.Adicionar(conv, janela, teto, msg("m1", 0), "t", "")
-	d.Adicionar(outra, janela, teto, msg("o1", 0), "t", "")
+	adiciona(t, d, conv, janela, teto, msg("m1", 0), "t", "")
+	adiciona(t, d, outra, janela, teto, msg("o1", 0), "t", "")
 	d.Flush(conv)
 	if c.n() != 1 || c.lotes[0].Conversa != conv {
 		t.Fatalf("flush entregou %d lotes: %+v", c.n(), c.lotes)
@@ -193,7 +200,7 @@ func TestFlushEhSincronoEIsolaPorConversa(t *testing.T) {
 
 func TestAcimaDoTetoDeConversasEntregaDireto(t *testing.T) {
 	d, _, c := novo(1)
-	d.Adicionar(conv, janela, teto, msg("m1", 0), "t", "")
+	adiciona(t, d, conv, janela, teto, msg("m1", 0), "t", "")
 	if err := d.Adicionar(outra, janela, teto, msg("o1", 0), "t9", ""); err != nil {
 		t.Fatal(err)
 	}
@@ -201,7 +208,7 @@ func TestAcimaDoTetoDeConversasEntregaDireto(t *testing.T) {
 		t.Fatalf("entrega direta = %+v", c.lotes)
 	}
 	// uma conversa já aberta continua acumulando mesmo com o teto cheio
-	d.Adicionar(conv, janela, teto, msg("m2", 1), "t", "")
+	adiciona(t, d, conv, janela, teto, msg("m2", 1), "t", "")
 	if d.Abertas() != 1 {
 		t.Errorf("abertas = %d", d.Abertas())
 	}
@@ -209,8 +216,8 @@ func TestAcimaDoTetoDeConversasEntregaDireto(t *testing.T) {
 
 func TestCloseDescarregaTudo(t *testing.T) {
 	d, r, c := novo(10)
-	d.Adicionar(conv, janela, teto, msg("m1", 0), "t", "")
-	d.Adicionar(outra, janela, teto, msg("o1", 0), "t", "")
+	adiciona(t, d, conv, janela, teto, msg("m1", 0), "t", "")
+	adiciona(t, d, outra, janela, teto, msg("o1", 0), "t", "")
 	d.Close()
 	if c.n() != 2 {
 		t.Fatalf("lotes = %d, quer 2", c.n())
@@ -219,7 +226,7 @@ func TestCloseDescarregaTudo(t *testing.T) {
 	if c.n() != 2 {
 		t.Fatalf("timer disparou depois do Close")
 	}
-	d.Adicionar(conv, janela, teto, msg("m2", 9), "t", "") // depois de fechado: direto
+	adiciona(t, d, conv, janela, teto, msg("m2", 9), "t", "") // depois de fechado: direto
 	if c.n() != 3 {
 		t.Fatalf("depois do Close deveria entregar direto")
 	}
@@ -228,7 +235,7 @@ func TestCloseDescarregaTudo(t *testing.T) {
 func TestTempoReal(t *testing.T) {
 	c := &coletor{}
 	d := New(c.entregar, 10, nil)
-	d.Adicionar(conv, 20*time.Millisecond, 100*time.Millisecond, msg("m1", 0), "t", "")
+	adiciona(t, d, conv, 20*time.Millisecond, 100*time.Millisecond, msg("m1", 0), "t", "")
 	for i := 0; i < 100 && c.n() == 0; i++ {
 		time.Sleep(10 * time.Millisecond)
 	}

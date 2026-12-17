@@ -204,7 +204,7 @@ func (s *Store) ExpurgarTexto(ctx context.Context, antesDe time.Time) (int64, er
 	// mensagens_treino segue a mesma retenção (specs/06 §10).
 	for _, tabela := range []string{"mensagens", "mensagens_treino"} {
 		r, err := s.db.ExecContext(ctx,
-			`UPDATE `+tabela+` SET conteudo = NULL WHERE criada_em < ? AND conteudo IS NOT NULL`, ms(antesDe))
+			`UPDATE `+tabela+` SET conteudo = NULL WHERE criada_em < ? AND conteudo IS NOT NULL`, ms(antesDe)) //nolint:gosec // G202: tabela vem da lista fixa acima
 		if err != nil {
 			return total, err
 		}
@@ -264,7 +264,7 @@ func (s *Store) ApagarContato(ctx context.Context, id store.ConversaID) error {
 
 // RegistrarTurno grava a linha de auditoria do turno.
 func (s *Store) RegistrarTurno(ctx context.Context, t store.Turno) error {
-	if err := t.ConversaID.Valida(); err != nil {
+	if err := t.Valida(); err != nil {
 		return err
 	}
 	switch t.Modo {

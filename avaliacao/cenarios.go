@@ -125,7 +125,7 @@ func CarregarArquivo(caminho string) ([]Cenario, error) {
 	if caminho == "" {
 		return CarregarCenarios(cenariosPadrao)
 	}
-	raw, err := os.ReadFile(caminho)
+	raw, err := os.ReadFile(caminho) //nolint:gosec // G304: caminho vem da flag de quem roda a avaliação
 	if err != nil {
 		return nil, err
 	}

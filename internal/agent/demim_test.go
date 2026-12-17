@@ -62,7 +62,9 @@ func TestDeMimPausaPeloPadraoEGravaComoHumano(t *testing.T) {
 	// a próxima mensagem do cliente não chama o LLM
 	a.motor.Clock = nil
 	// (relógio real: a pausa de 12 h a partir de agoraFixo já passou; refaz com futuro)
-	a.st.Pausar(context.Background(), conversaDeTeste, time.Now().Add(time.Hour))
+	if err := a.st.Pausar(context.Background(), conversaDeTeste, time.Now().Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
 	a.run("e aí?")
 	a.semLLM()
 }
@@ -97,7 +99,9 @@ func TestDeMimNovaMensagemReiniciaOPrazo(t *testing.T) {
 	a := novoAmb(t)
 	a.deMim("h-1", "um")
 	a.motor.Clock = func() time.Time { return agoraFixo.Add(time.Hour) }
-	a.motor.DeMim(context.Background(), a.ag, conversaDeTeste, mensagem.Mensagem{ID: "h-2", Texto: "dois"})
+	if err := a.motor.DeMim(context.Background(), a.ag, conversaDeTeste, mensagem.Mensagem{ID: "h-2", Texto: "dois"}); err != nil {
+		t.Fatal(err)
+	}
 	if p := a.pausadaAte(); p == nil || !p.Equal(agoraFixo.Add(13*time.Hour)) {
 		t.Fatalf("pausada_ate = %v, quer agora+1h+12h", p)
 	}

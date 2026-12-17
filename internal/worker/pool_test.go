@@ -98,16 +98,25 @@ func espera(t *testing.T, cond func() bool) {
 	t.Fatal("condição não ocorreu a tempo")
 }
 
+func enfileira(t *testing.T, p *Pool, tu agent.Turno) {
+	t.Helper()
+	if err := p.EnfileirarTurno(tu); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestOrdemPorConversaComDeMimNaMesmaFila(t *testing.T) {
 	r := novoRunner()
 	r.segurar = make(chan struct{})
 	r.iniciou = make(chan string, 10)
 	p := novoPool(r)
 
-	p.EnfileirarTurno(turno("a", "t1"))
+	enfileira(t, p, turno("a", "t1"))
 	<-r.iniciou // t1 rodando, preso
-	p.EnfileirarDeMim(nil, conversa("a"), mensagem.Mensagem{ID: "h1"})
-	p.EnfileirarTurno(turno("a", "t2"))
+	if err := p.EnfileirarDeMim(nil, conversa("a"), mensagem.Mensagem{ID: "h1"}); err != nil {
+		t.Fatal(err)
+	}
+	enfileira(t, p, turno("a", "t2"))
 	close(r.segurar)
 	if err := p.Close(2 * time.Second); err != nil {
 		t.Fatal(err)
@@ -129,8 +138,8 @@ func TestConversasDiferentesEmParalelo(t *testing.T) {
 	r.segurar = make(chan struct{})
 	r.iniciou = make(chan string, 10)
 	p := novoPool(r)
-	p.EnfileirarTurno(turno("a", "ta"))
-	p.EnfileirarTurno(turno("b", "tb"))
+	enfileira(t, p, turno("a", "ta"))
+	enfileira(t, p, turno("b", "tb"))
 	// os dois começam sem que nenhum termine: só é possível em paralelo
 	<-r.iniciou
 	<-r.iniciou
@@ -145,7 +154,7 @@ func TestFilaCheia(t *testing.T) {
 	p := novoPool(r)
 	p.Cap = 2
 
-	p.EnfileirarTurno(turno("a", "t1"))
+	enfileira(t, p, turno("a", "t1"))
 	<-r.iniciou // t1 saiu da fila e está rodando
 	for _, id := range []string{"t2", "t3"} {
 		if err := p.EnfileirarTurno(turno("a", id)); err != nil {
@@ -173,8 +182,8 @@ func TestTimeoutDoTurno(t *testing.T) {
 	r.segurar = make(chan struct{}) // nunca liberado
 	p := novoPool(r)
 	p.Prazo = func(*agent.Agente) time.Duration { return 30 * time.Millisecond }
-	p.EnfileirarTurno(turno("a", "t1"))
-	p.EnfileirarTurno(turno("a", "t2"))
+	enfileira(t, p, turno("a", "t1"))
+	enfileira(t, p, turno("a", "t2"))
 	if err := p.Close(2 * time.Second); err != nil {
 		t.Fatal(err)
 	}
@@ -190,7 +199,7 @@ func TestCloseEsperaOProcessamento(t *testing.T) {
 	r.segurar = make(chan struct{})
 	r.iniciou = make(chan string, 10)
 	p := novoPool(r)
-	p.EnfileirarTurno(turno("a", "t1"))
+	enfileira(t, p, turno("a", "t1"))
 	<-r.iniciou
 	go func() { time.Sleep(50 * time.Millisecond); close(r.segurar) }()
 	if err := p.Close(2 * time.Second); err != nil {
@@ -207,7 +216,7 @@ func TestClosePrazoEsgotadoCancelaOsTurnos(t *testing.T) {
 	r.iniciou = make(chan string, 10)
 	p := novoPool(r)
 	p.Prazo = func(*agent.Agente) time.Duration { return time.Minute }
-	p.EnfileirarTurno(turno("a", "t1"))
+	enfileira(t, p, turno("a", "t1"))
 	<-r.iniciou
 	if err := p.Close(30 * time.Millisecond); err != ErrEncerramento {
 		t.Fatalf("Close = %v, quer ErrEncerramento", err)
@@ -221,7 +230,7 @@ func TestGoroutineOciosaMorreESeRecria(t *testing.T) {
 	r := novoRunner()
 	p := novoPool(r)
 	p.Ocioso = 20 * time.Millisecond
-	p.EnfileirarTurno(turno("a", "t1"))
+	enfileira(t, p, turno("a", "t1"))
 	espera(t, func() bool { p.mu.Lock(); defer p.mu.Unlock(); return len(p.workers) == 0 })
 	if err := p.EnfileirarTurno(turno("a", "t2")); err != nil {
 		t.Fatal(err)
