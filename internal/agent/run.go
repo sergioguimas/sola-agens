@@ -73,6 +73,10 @@ func chamarHumanoDecl() llm.ToolDecl {
 	}
 }
 
+// atrasoMaximo entre o envio pelo cliente e o turno. Acima disso a entrega está
+// atrasada (ex.: Evolution escoando fila) e o atendente não responde.
+const atrasoMaximo = 2 * time.Minute
+
 // falha é um turno que aborta (specs/03 F2).
 type falha struct {
 	etapa     string // texto do resumo da escalação; sem conteúdo do cliente
@@ -148,6 +152,12 @@ func (e *turnoExec) rodar() error {
 	if conv.PausadaAte != nil && conv.PausadaAte.After(e.m.agora()) {
 		return e.pausado()
 	}
+	// entregue com atraso: a resposta da equipe pode ainda estar a caminho (e a
+	// pausa com ela), então responder agora seria falar por cima.
+	if atraso, atrasada := e.atraso(); atrasada {
+		e.log.Warn("entrega atrasada: mensagem só gravada", "atraso_s", int(atraso.Seconds()))
+		return e.soGravar()
+	}
 	// 11–12) só mídia que não processamos.
 	if e.soMidiaFixa() {
 		return e.concluir(store.ModoFixa, e.respostaMidiaFixa())
@@ -217,11 +227,32 @@ func (e *turnoExec) dicionarioDe(cfgJSON []byte) Dicionario {
 // --- passos 10 e 11 -------------------------------------------------------
 
 func (e *turnoExec) pausado() error {
+	e.log.Info("conversa pausada: mensagem só gravada")
+	return e.soGravar()
+}
+
+// soGravar guarda as mensagens na memória e encerra o turno sem responder.
+func (e *turnoExec) soGravar() error {
 	for _, msg := range e.t.Mensagens {
 		e.gravar(store.PapelCliente, textoMensagem(msg), msg.Anexos)
 	}
-	e.log.Info("conversa pausada: mensagem só gravada")
 	return e.registrar(store.ModoPausado, ResultadoOK)
+}
+
+// atraso é a idade da mensagem mais nova do turno; atrasada quando passa de
+// atrasoMaximo. Basta uma recente para o turno responder normalmente.
+func (e *turnoExec) atraso() (time.Duration, bool) {
+	var ultima time.Time
+	for _, msg := range e.t.Mensagens {
+		if msg.RecebidaEm.After(ultima) {
+			ultima = msg.RecebidaEm
+		}
+	}
+	if ultima.IsZero() {
+		return 0, false
+	}
+	d := e.m.agora().Sub(ultima)
+	return d, d > atrasoMaximo
 }
 
 // politica é a política de mídia que vale hoje: "processar" só existe para

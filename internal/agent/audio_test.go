@@ -26,12 +26,12 @@ func novoAudio(t *testing.T) (*amb, *transcricao.Fake) {
 }
 
 func msgAudio(id, ticket string, dur int, tam int64) mensagem.Mensagem {
-	return mensagem.Mensagem{ID: id, Ticket: ticket, RecebidaEm: time.Date(2026, 10, 9, 14, 30, 0, 0, time.UTC),
+	return mensagem.Mensagem{ID: id, Ticket: ticket, RecebidaEm: time.Now(),
 		Anexos: []mensagem.Anexo{{Tipo: "audio", Mime: "audio/ogg; codecs=opus", DuracaoS: dur, Tamanho: tam, Ref: id}}}
 }
 
 func msgTexto(id, ticket, texto string) mensagem.Mensagem {
-	return mensagem.Mensagem{ID: id, Ticket: ticket, Texto: texto, RecebidaEm: time.Date(2026, 10, 9, 14, 30, 0, 0, time.UTC)}
+	return mensagem.Mensagem{ID: id, Ticket: ticket, Texto: texto, RecebidaEm: time.Now()}
 }
 
 func (a *amb) rodar(ms ...mensagem.Mensagem) store.Turno {

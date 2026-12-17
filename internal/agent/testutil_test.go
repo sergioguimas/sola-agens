@@ -260,7 +260,7 @@ func (a *amb) turno(textos ...string) Turno {
 	ms := make([]mensagem.Mensagem, len(textos))
 	for i, tx := range textos {
 		ms[i] = mensagem.Mensagem{ID: "in-" + string(rune('1'+i)), Texto: tx,
-			RecebidaEm: time.Date(2026, 10, 9, 14, 30, i, 0, time.UTC)}
+			RecebidaEm: time.Now().Add(time.Duration(i) * time.Millisecond)}
 	}
 	return Turno{Agente: a.ag, Conversa: conversaDeTeste, Mensagens: ms, Ticket: "tk-1", NomeExibicao: "Ana W"}
 }

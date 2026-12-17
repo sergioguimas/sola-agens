@@ -388,6 +388,39 @@ func TestPausaVencidaVoltaAoNormal(t *testing.T) {
 	}
 }
 
+func TestEntregaAtrasadaSoGrava(t *testing.T) {
+	a := novoAmb(t)
+	tu := a.turno("alguém aí?")
+	tu.Mensagens[0].RecebidaEm = time.Now().Add(-atrasoMaximo - time.Second)
+	if err := a.motor.Run(context.Background(), tu); err != nil {
+		t.Fatal(err)
+	}
+	a.semLLM()
+	if a.sis.CtxChamadas != 0 || len(a.sis.Enviadas) != 0 {
+		t.Error("mensagem atrasada não deve chamar o sistema nem responder")
+	}
+	if got := a.st.unico(t); got.Modo != store.ModoPausado {
+		t.Errorf("turno = %+v", got)
+	}
+	if want := []string{"cliente:alguém aí?"}; !reflect.DeepEqual(a.janela(), want) {
+		t.Errorf("memória = %v", a.janela())
+	}
+}
+
+// Rajada com uma mensagem velha e uma recente: a recente vale.
+func TestRajadaComMensagemRecenteResponde(t *testing.T) {
+	a := novoAmb(t)
+	a.llm.Respostas = []llm.GenerateResponse{llm.TextoResp("Olá!")}
+	tu := a.turno("oi", "tem horário?")
+	tu.Mensagens[0].RecebidaEm = time.Now().Add(-10 * time.Minute)
+	if err := a.motor.Run(context.Background(), tu); err != nil {
+		t.Fatal(err)
+	}
+	if got := a.st.unico(t); got.Modo != store.ModoLLM {
+		t.Errorf("turno = %+v", got)
+	}
+}
+
 func TestMidiaSemTextoRespostaFixa(t *testing.T) {
 	cenarios := []struct {
 		nome   string

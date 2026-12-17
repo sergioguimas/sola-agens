@@ -7,6 +7,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não publicado]
 
+## [1.3.1] - 2026-12-16
+
+### Corrigido
+
+- Mensagem de cliente entregue com mais de 2 minutos de atraso (WhatsApp escoando fila) é gravada e não é respondida. Antes, o atendente podia responder por cima da equipe, cuja mensagem ainda não tinha chegado para pausar a conversa.
+
 ## [1.3.0] - 2026-12-16
 
 ### Adicionado
