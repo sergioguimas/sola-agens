@@ -133,7 +133,7 @@ func NovoEliza(spec []byte) *ElizaSim {
 	mux.HandleFunc("GET "+baseAPI+"/openapi.json", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		// Servidor de teste devolvendo a OpenAPI (JSON, não HTML): não há XSS.
-		// nosemgrep: tmp.rules.go.lang.security.audit.xss.no-direct-write-to-responsewriter.no-direct-write-to-responsewriter
+		// nosemgrep: tmp.rules.go.lang.security.audit.xss.no-direct-write-to-responsewriter
 		_, _ = w.Write(e.spec)
 	})
 	rota := func(padrao string, h func(*Estado, http.ResponseWriter, *http.Request), negocio bool) {

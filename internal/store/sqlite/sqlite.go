@@ -47,7 +47,7 @@ func Open(caminho string, clock func() time.Time) (*Store, error) {
 	}
 	if dir := filepath.Dir(caminho); dir != "" && dir != "." {
 		// 0700 é o mínimo para um diretório (sem o bit x não se abre o banco); só o dono.
-		// nosemgrep: tmp.rules.go.lang.correctness.permissions.incorrect-default-permission.incorrect-default-permission
+		// nosemgrep: tmp.rules.go.lang.correctness.permissions.incorrect-default-permission
 		if err := os.MkdirAll(dir, 0o700); err != nil {
 			return nil, fmt.Errorf("criar diretório do banco (%s): %w", dir, err)
 		}
