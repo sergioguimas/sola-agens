@@ -7,6 +7,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não publicado]
 
+## [1.3.0] - 2026-12-16
+
 ### Adicionado
 
 - Modo triagem no WhatsApp: quando o sistema informa agenda fechada (`janelaMaximaDias = 0`), o atendente não oferece, não consulta e não promete horário. Descobre o serviço e a preferência de dia e turno, avisa que a equipe confirma pessoalmente e chama a equipe uma vez por pedido, com o motivo novo `triagem`. Pedido de remarcar também vira triagem; cancelar e confirmar seguem como antes.
