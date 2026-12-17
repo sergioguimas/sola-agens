@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Estágio de build: Go estático (sem cgo), módulos em cache própria.
 # Versão exata e fixada por digest: a tag 1.26 flutua; atualizar junto com o go.mod.
-FROM golang:1.26.12@sha256:5f240956f965ebed294243ca174e775f8357e25d3a7bce8923d69c0909b08f7f AS build
+FROM golang:1.27.5@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb AS build
 # A imagem oficial define GOTOOLCHAIN=local, que ignora a linha toolchain do go.mod;
 # com auto, o go.mod é a fonte da versão e uma atualização lá vale também aqui.
 ENV GOTOOLCHAIN=auto
