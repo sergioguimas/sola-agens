@@ -11,6 +11,10 @@ linters:
       severity: medium
   exclusions:
     generated: lax
+    # Retorno de Close, Flush, Remove, Fprint* e afins: não há o que fazer com o erro
+    # (padrão do golangci-lint v1). Os demais retornos continuam obrigatórios.
+    presets:
+      - std-error-handling
     rules:
       # Testes leem goldens e fixtures de caminhos montados no próprio teste.
       - path: _test\.go

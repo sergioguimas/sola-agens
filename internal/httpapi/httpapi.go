@@ -104,7 +104,7 @@ func (s *Server) Routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		io.WriteString(w, "ok")
+		_, _ = io.WriteString(w, "ok")
 	})
 	mux.HandleFunc("POST /a/{agente}/v1/mensagens", s.mensagens)
 	mux.HandleFunc("POST /a/{agente}/v1/web", s.web)
@@ -233,5 +233,5 @@ func (s *Server) entregar(w http.ResponseWriter, r *http.Request, log *slog.Logg
 func aceito(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusAccepted)
-	io.WriteString(w, `{"aceito":true}`)
+	_, _ = io.WriteString(w, `{"aceito":true}`)
 }

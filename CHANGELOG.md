@@ -7,6 +7,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não publicado]
 
+### Segurança
+
+- Go 1.26.12 (go.mod e Dockerfile): corrige 4 vulnerabilidades de `net/http` da biblioteca padrão alcançáveis pelo serviço (GO-2026-6859, 7049, 7051 e 7052).
+- Imagem de build do Docker e actions de terceiros do CI fixadas por digest/commit.
+
 ## [1.3.1] - 2026-12-16
 
 ### Corrigido

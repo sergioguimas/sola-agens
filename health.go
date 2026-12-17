@@ -28,7 +28,7 @@ func verificarSaude(listen string, cli *http.Client) error {
 	if err != nil || porta == "" {
 		return fmt.Errorf("AGENS_LISTEN inválido")
 	}
-	resp, err := cli.Get("http://" + net.JoinHostPort("127.0.0.1", porta) + "/health")
+	resp, err := cli.Get("http://" + net.JoinHostPort("127.0.0.1", porta) + "/health") //nolint:gosec // G704: host fixo em 127.0.0.1; só a porta vem da config
 	if err != nil {
 		return fmt.Errorf("sem resposta")
 	}

@@ -230,7 +230,7 @@ func Carregar(dir string, lookup func(string) (string, bool)) ([]Agente, error) 
 }
 
 func carregarArquivo(f string, lookup func(string) (string, bool)) (*Agente, error) {
-	raw, err := os.ReadFile(f)
+	raw, err := os.ReadFile(f) //nolint:gosec // G304: arquivo listado no diretório de agentes configurado
 	if err != nil {
 		return nil, err
 	}

@@ -94,7 +94,9 @@ func (a *ambAudio) enviadas() []string {
 	var out []string
 	for _, p := range a.eliza.achar("POST", prefixo+"/mensagens") {
 		var m map[string]any
-		json.Unmarshal(p.Corpo, &m)
+		if err := json.Unmarshal(p.Corpo, &m); err != nil {
+			panic(err) // corpo gravado pelo próprio simulado: inválido é bug
+		}
 		out = append(out, m["texto"].(string))
 	}
 	return out
