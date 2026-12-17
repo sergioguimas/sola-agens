@@ -7,6 +7,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não publicado]
 
+## [1.3.1] - 2026-12-16
+
+### Corrigido
+
+- Mensagem de cliente entregue com mais de 2 minutos de atraso (WhatsApp escoando fila) é gravada e não é respondida. Antes, o atendente podia responder por cima da equipe, cuja mensagem ainda não tinha chegado para pausar a conversa.
+
+## [1.3.0] - 2026-12-16
+
 ### Adicionado
 
 - Modo triagem no WhatsApp: quando o sistema informa agenda fechada (`janelaMaximaDias = 0`), o atendente não oferece, não consulta e não promete horário. Descobre o serviço e a preferência de dia e turno, avisa que a equipe confirma pessoalmente e chama a equipe uma vez por pedido, com o motivo novo `triagem`. Pedido de remarcar também vira triagem; cancelar e confirmar seguem como antes.

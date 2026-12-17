@@ -181,7 +181,7 @@ func (b *Bancada) Rodar(ctx context.Context, c Cenario, rep int) Resultado {
 		for j, tx := range rd.Mensagens {
 			seq++
 			msgs[j] = mensagem.Mensagem{ID: fmt.Sprintf("in-%d-%d", n, seq), Texto: tx, Ticket: ticket,
-				RecebidaEm: time.Date(2026, 10, 14, 13, 0, j, 0, time.UTC), NomeExibicao: c.Cliente.NomeExibicao}
+				RecebidaEm: b.motor.Clock().Add(time.Duration(j) * time.Millisecond), NomeExibicao: c.Cliente.NomeExibicao}
 		}
 		nMsg, nEsc := b.eliza.Marca(st)
 		_, antes := b.st.ultimo(contato)

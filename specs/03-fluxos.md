@@ -23,6 +23,8 @@ Eliza ──POST /a/{agente}/v1/mensagens──▶ httpapi
      fila da conversa cheia → DesmarcarEvento, 503 (o Eliza cai no fluxo de palavra-chave — aceito)
 worker (um por conversa, sequencial; Trava pela chave da conversa)
  10. conversa pausada (pausada_ate > agora) → grava mensagem na memória, turno modo=pausado, fim
+    10b. mensagem mais nova do turno enviada há mais de 2 min (entrega atrasada: a resposta da equipe pode
+         ainda estar a caminho) → grava na memória, turno modo=pausado, sem responder, fim
  11. só anexos e todos com política resposta_fixa → responder(respostas.midiaNaoSuportada),
      turno modo=fixa, fim
  12. anexo de áudio com política processar → F5 (vira texto) e segue
