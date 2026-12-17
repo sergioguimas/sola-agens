@@ -7,6 +7,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não publicado]
 
+## [1.3.2] - 2026-12-16
+
 ### Segurança
 
 - Go 1.26.12 (go.mod e Dockerfile): corrige 4 vulnerabilidades de `net/http` da biblioteca padrão alcançáveis pelo serviço (GO-2026-6859, 7049, 7051 e 7052).
@@ -66,7 +68,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Plataforma interna de atendente (bot LLM) da Sola em Go, com o Eliza como primeiro sistema: lê a OpenAPI do sistema em tempo de execução, atende por WhatsApp em texto e áudio, identifica o cliente pelo ticket do sistema, confirma e cancela pelo fastpath, pausa quando a equipe responde pelo celular e trata avisos do sistema (lembretes) sem pausar.
 - Multi-tenant (agente + tenant) com configuração em camadas (motor → sistema → tenant), store SQLite com retenção de 90 dias e bateria de avaliação com Gemini real.
 
-[Não publicado]: https://github.com/sergioguimas/sola-agens/compare/v1.2.0...HEAD
+[Não publicado]: https://github.com/sergioguimas/sola-agens/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/sergioguimas/sola-agens/compare/v1.3.1...v1.3.2
+[1.3.1]: https://github.com/sergioguimas/sola-agens/compare/v1.3.0...v1.3.1
+[1.3.0]: https://github.com/sergioguimas/sola-agens/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/sergioguimas/sola-agens/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/sergioguimas/sola-agens/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/sergioguimas/sola-agens/releases/tag/v1.0.0
